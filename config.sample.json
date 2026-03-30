@@ -1,0 +1,116 @@
+{
+  "xero": {
+    "tenant_id": "YOUR_XERO_TENANT_ID",
+    "client_id": "YOUR_XERO_CLIENT_ID",
+    "client_secret": "YOUR_XERO_CLIENT_SECRET",
+    "refresh_token": "YOUR_XERO_REFRESH_TOKEN",
+    "token_file": "xero_tokens.json"
+  },
+  "default_currency": "AUD",
+  "duplicate_check": true,
+  "sqlite_db": "xero_importer.db",
+  "archive_processed_files": true,
+  "archive_dir": "processed",
+  "holds": {
+    "transfer_keywords": [
+      "\\btransfer\\b",
+      "\\btransferred\\b",
+      "\\bsweep\\b",
+      "\\binternal\\b",
+      "\\boffset\\b",
+      "\\bclearing\\b",
+      "\\bpaypal withdrawal\\b",
+      "\\bcredit card payment\\b",
+      "transfer to paypal account"
+    ],
+    "payroll_keywords": [
+      "ben[\\s_-]*pay",
+      "ben[\\s_-]*payroll",
+      "\\bwages?\\b",
+      "\\bsalary\\b",
+      "\\bsuper\\b",
+      "\\bpayg\\b",
+      "\\bemployment hero\\b",
+      "\\bxero payroll\\b",
+      "\\bdeputy\\b",
+      "\\bstp\\b"
+    ],
+    "status_hold_keywords": [
+      "pending",
+      "failed",
+      "denied",
+      "reversed"
+    ]
+  },
+  "sources": {
+    "bank": {
+      "file_type": "csv",
+      "columns": {
+        "date": "Date",
+        "amount": "Amount",
+        "description": "Description",
+        "reference": "Reference",
+        "contact": "ContactName",
+        "bank_account_code": "BankAccountCode",
+        "line_account_code": "LineAccountCode",
+        "tax_type": "TaxType",
+        "currency": "Currency",
+        "import_flag": "ImportFlag"
+      }
+    },
+    "paypal_raw": {
+      "file_type": "csv",
+      "columns": {
+        "date": "Date",
+        "amount": "Gross",
+        "description": "Description",
+        "reference": "Transaction ID",
+        "contact": "Name",
+        "currency": "Currency",
+        "import_flag": "ImportFlag",
+        "status": "Status",
+        "type": "Type"
+      }
+    },
+    "paypal_working": {
+      "file_type": "csv",
+      "columns": {
+        "date": "Date",
+        "amount": "Gross",
+        "description": "Description",
+        "reference": "Reference",
+        "contact": "ContactName",
+        "bank_account_code": "BankAccountCode",
+        "line_account_code": "LineAccountCode",
+        "tax_type": "TaxType",
+        "currency": "Currency",
+        "import_flag": "ImportFlag",
+        "status": "Status",
+        "type": "Type"
+      }
+    }
+  },
+  "rules": [
+    {
+      "name": "paypal_fee",
+      "match": {
+        "description_regex": "paypal.*fee|fee from paypal",
+        "type_regex": "fee"
+      },
+      "set": {
+        "contact": "PayPal",
+        "line_account_code": "610",
+        "tax_type": "BASEXCLUDED"
+      }
+    },
+    {
+      "name": "paypal_expense_default",
+      "match": {
+        "type_regex": "payment|checkout|pre-approved"
+      },
+      "set": {
+        "tax_type": "BASEXCLUDED"
+      }
+    }
+  ]
+}
